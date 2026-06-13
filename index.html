@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💍 Love Game</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    font-family:"Segoe UI", sans-serif;
+    background: linear-gradient(-45deg,#ff9a9e,#fad0c4,#fbc2eb,#a18cd1);
+    background-size:400% 400%;
+    animation: bg 10s ease infinite;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* CARD */
+.card{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:90%;
+    max-width:600px;
+    background:rgba(255,255,255,0.92);
+    padding:30px;
+    border-radius:25px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+
+/* TITLE */
+.title{
+    font-size:26px;
+    font-weight:bold;
+    color:#ff4d6d;
+    margin-bottom:20px;
+}
+
+/* BUTTON */
+.btn{
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.yes{
+    background:#ff4d6d;
+    color:white;
+}
+
+.no{
+    background:#444;
+    color:white;
+    position:absolute;
+    left:55%;
+    top:60%;
+    transition:0.15s;
+}
+
+/* RESULT */
+#result{
+    display:none;
+    margin-top:20px;
+    font-size:18px;
+}
+
+/* RING */
+.ring{
+    font-size:60px;
+    animation: ring 1.3s infinite;
+}
+
+@keyframes ring{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.25);}
+}
+
+/* HEART */
+.heart{
+    position:absolute;
+    bottom:-50px;
+    animation:float 4s linear forwards;
+}
+
+@keyframes float{
+    to{transform:translateY(-120vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+
+    <div class="title">💖 Em có đồng ý làm vợ anh không?</div>
+
+    <button class="btn yes" onclick="yes()">💍 Đồng ý</button>
+    <button class="btn no" id="noBtn" onclick="moveNo()">❌ Không đồng ý</button>
+
+    <div id="result">
+        <div class="ring">💍</div>
+        Anh biết mà… em chọn anh ❤️
+    </div>
+
+</div>
+
+<audio id="music" loop>
+    <source src="'một đời' - 14 casper & bon nghiêm (feat (mp3cut.net).mp3">
+</audio>
+
+<audio id="clickSound">
+    <source src="click.mp3">
+</audio>
+
+<script>
+
+const noBtn = document.getElementById("noBtn");
+const card = document.getElementById("card");
+const music = document.getElementById("music");
+const clickSound = document.getElementById("clickSound");
+
+/* 💡 độ mạnh ban đầu */
+let power = 80;
+
+/* ❌ NHẢY XA DẦN NHƯNG KHÔNG RA KHỎI MÀN HÌNH */
+function moveNo(){
+
+    const rect = noBtn.getBoundingClientRect();
+
+    // tăng độ "xa" mỗi lần bấm
+    power += 25;
+
+    let x = rect.left + (Math.random() * power * 2 - power);
+    let y = rect.top + (Math.random() * power - power/2);
+
+    // 🚫 giới hạn trong màn hình
+    const maxX = window.innerWidth - noBtn.offsetWidth;
+    const maxY = window.innerHeight - noBtn.offsetHeight;
+
+    if(x < 0) x = 20;
+    if(y < 0) y = 20;
+    if(x > maxX) x = maxX - 20;
+    if(y > maxY) y = maxY - 20;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+/* 💍 YES */
+function yes(){
+
+    clickSound.currentTime = 0;
+    clickSound.play().catch(()=>{});
+
+    music.volume = 0;
+    music.play().catch(()=>{});
+
+    let v = 0;
+    let fade = setInterval(()=>{
+        if(v < 0.85){
+            v += 0.05;
+            music.volume = v;
+        } else {
+            clearInterval(fade);
+        }
+    },120);
+
+    document.getElementById("result").style.display = "block";
+
+    noBtn.style.display = "none";
+
+    startHearts();
+}
+
+/* 💖 HEARTS */
+function startHearts(){
+    setInterval(()=>{
+        let h = document.createElement("div");
+        h.className = "heart";
+        h.innerHTML = "💖";
+        h.style.left = Math.random()*100 + "vw";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),5000);
+    },200);
+}
+
+</script>
+
+</body>
+</html>
